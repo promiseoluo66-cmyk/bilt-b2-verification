@@ -150,12 +150,10 @@ async function signedRequest(env, method, key, options = {}) {
   const keyBytes = await signingKey(secretKey, date, region);
   const signature = await hmac(keyBytes, stringToSign, "hex");
 
-  const authorization = [
-    "AWS4-HMAC-SHA256",
-    `Credential=${accessKey}/${scope}`,
-    `SignedHeaders=${signedHeaders}`,
-    `Signature=${signature}`,
-  ].join(" ");
+  const authorization =
+    `AWS4-HMAC-SHA256 Credential=${accessKey}/${scope}, ` +
+    `SignedHeaders=${signedHeaders}, ` +
+    `Signature=${signature}`;
 
   const fetchHeaders = new Headers(options.headers || {});
   fetchHeaders.set("x-amz-content-sha256", payloadHash);
