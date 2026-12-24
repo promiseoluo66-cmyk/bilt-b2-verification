@@ -389,12 +389,9 @@ export async function servePublishedRequest(request, env) {
   }
 
   const manifest = await loadPublishedManifest(env, projectId);
-  if (!manifest) {
-    return siteResponse("This project has not been published.", 404, {
-      "content-type": "text/plain; charset=utf-8",
-      "cache-control": "no-store",
-    });
-  }
+  // No release pointer: let the router fall through to the existing origin.
+  // This prevents the wildcard Worker route from breaking unrelated subdomains.
+  if (!manifest) return null;
 
   let entry = Object.hasOwn(manifest.files, path) ? manifest.files[path] : null;
   if (!entry && !path.split("/").pop().includes(".")) {
