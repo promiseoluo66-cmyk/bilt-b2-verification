@@ -14,6 +14,7 @@ on:
       - "src/limits.js"
       - "src/plans.js"
       - "test-index.mjs"
+      - "test-callback.mjs"
       - "test-publish.mjs"
       - "test-publish-b2.mjs"
       - ".github/workflows/b2-smoke-test.yml"
@@ -52,3 +53,5 @@ jobs:
         run: node --experimental-default-type=module test-publish.mjs
       - name: Verify API router authentication and callback guards
         run: node --experimental-default-type=module test-index.mjs
+      - name: Verify authenticated completion publishes a task workspace
+        run: node --experimental-default-type=module test-callback.mjs
