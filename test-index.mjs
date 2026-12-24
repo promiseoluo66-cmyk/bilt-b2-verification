@@ -6,7 +6,7 @@ const env = {
   DB: { prepare() { throw new Error("DB should not be queried by these unauthenticated cases"); } },
   RATE_LIMIT: {},
   BILT_CALLBACK_SECRET: "test-callback-secret-0123456789-abcdefghijklmnopqrstuvwxyz",
-  SITES_DOMAIN: "sites.bilt.app",
+  SITES_DOMAIN: "bilt.app",
 };
 
 async function run() {
