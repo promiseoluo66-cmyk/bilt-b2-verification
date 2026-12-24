@@ -7,6 +7,8 @@ on:
     paths:
       - "src/s3.js"
       - "test-s3.mjs"
+      - "src/publish.js"
+      - "test-publish.mjs"
       - ".github/workflows/b2-smoke-test.yml"
 
 permissions:
@@ -31,3 +33,5 @@ jobs:
           B2_BUCKET: mainboss-workspaces
           B2_REGION: us-east-005
         run: node --experimental-default-type=module test-s3.mjs
+      - name: Verify B2 publisher and static-site serving
+        run: node --experimental-default-type=module test-publish.mjs
