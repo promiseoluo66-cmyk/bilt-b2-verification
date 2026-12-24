@@ -17,6 +17,7 @@ on:
       - "test-callback.mjs"
       - "wrangler.toml"
       - "test-live-site.mjs"
+      - "scripts/ensure-cloudflare-dns.mjs"
       - "test-publish.mjs"
       - "test-publish-b2.mjs"
       - ".github/workflows/b2-smoke-test.yml"
@@ -61,3 +62,5 @@ jobs:
         run: npx --yes wrangler@4.177.0 deploy --dry-run --outdir=/tmp/bilt-worker-dry-run --config wrangler.toml
       - name: Check post-deploy live-site smoke script syntax
         run: node --check test-live-site.mjs
+      - name: Check safe DNS provisioning script syntax
+        run: node --check scripts/ensure-cloudflare-dns.mjs
