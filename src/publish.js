@@ -11,10 +11,11 @@
  * The site's files are not duplicated in B2.
  *
  * Required var:
- *   SITES_DOMAIN=sites.bilt.app
+ *   SITES_DOMAIN=bilt.app
  *
- * Cloudflare must route *.SITES_DOMAIN/* to the Bilt Worker. Configure the
- * wildcard DNS/Worker route before returning these URLs to end users.
+ * Project URLs use one-level hostnames: <project_id>.bilt.app. The wildcard
+ * route also receives api.bilt.app; reserved service hostnames fall through
+ * to the API router.
  */
 
 import { getObject, putObject } from "./s3.js";
@@ -25,6 +26,10 @@ const MAX_TOTAL_BYTES = 250 * 1024 * 1024;
 const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$|^[a-z0-9]$/;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 const RELEASE_PATTERN = /^[a-f0-9-]{36}$/;
+const RESERVED_SUBDOMAINS = new Set([
+  "api", "www", "app", "admin", "status", "mail", "support", "docs",
+  "assets", "cdn", "blog", "billing", "auth", "dashboard", "static",
+]);
 const EXCLUDED_PARTS = new Set([
   ".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".venv", "venv",
   "node_modules", ".next", "dist", "build", ".cache", ".turbo", "coverage",
@@ -365,6 +370,7 @@ export async function servePublishedRequest(request, env) {
   if (!hostname.endsWith(suffix)) return null;
 
   const projectId = hostname.slice(0, -suffix.length);
+  if (projectId.includes(".") || RESERVED_SUBDOMAINS.has(projectId)) return null;
   if (!PROJECT_ID_PATTERN.test(projectId)) {
     return siteResponse("Not found", 404, { "content-type": "text/plain; charset=utf-8" });
   }
