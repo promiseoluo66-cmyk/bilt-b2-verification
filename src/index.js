@@ -19,6 +19,10 @@ const TASK_ID_PATTERN = /^[A-Za-z0-9-]{8,80}$/;
 const CALLBACK_PATH = "/internal/callback/task";
 const CALLBACK_URL = "https://api.bilt.app/internal/callback/task";
 const TERMINAL_STATUSES = new Set(["completed", "blocked", "failed", "cancelled"]);
+const PASSTHROUGH_SUBDOMAINS = new Set([
+  "www", "app", "admin", "status", "mail", "support", "docs", "assets",
+  "cdn", "blog", "dashboard", "static",
+]);
 
 function json(payload, status = 200, headers = {}) {
   return new Response(JSON.stringify(payload), {
@@ -375,6 +379,18 @@ async function route(request, env) {
     return handleTaskStatus(request, env, taskId);
   }
   if (path === CALLBACK_PATH && request.method === "POST") return handleTerminalCallback(request, env);
+
+  // The wildcard route also sees other first-level subdomains. Preserve any
+  // existing origin for reserved hosts such as www.bilt.app instead of
+  // returning a Bilt API 404 for traffic that belongs to another site.
+  if (env.SITES_DOMAIN) {
+    const hostname = url.hostname.toLowerCase();
+    const suffix = "." + String(env.SITES_DOMAIN).toLowerCase();
+    if (hostname.endsWith(suffix)) {
+      const label = hostname.slice(0, -suffix.length);
+      if (PASSTHROUGH_SUBDOMAINS.has(label)) return fetch(request);
+    }
+  }
   return error("not_found", "Endpoint not found.", 404);
 }
 
