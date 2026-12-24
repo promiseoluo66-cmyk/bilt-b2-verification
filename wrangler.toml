@@ -12,14 +12,13 @@ B2_ENDPOINT = "https://s3.us-east-005.backblazeb2.com"
 B2_BUCKET = "mainboss-workspaces"
 B2_REGION = "us-east-005"
 B2_PREFIX = "projects"
-SITES_DOMAIN = "sites.bilt.app"
+SITES_DOMAIN = "bilt.app"
 MAIN_BOSS_REPOSITORY = "promiseoluo66-cmyk/main-boss"
 MAIN_BOSS_WORKFLOW = "boss.yml"
 MAIN_BOSS_REF = "main"
 DAILY_SPEND_CAP_USD = "50"
 # Conservative maximum reserve per 1M total tokens. Tune against the live Wekoya rate card.
 MAX_COST_PER_1M_TOKENS_USD = "0.50"
-# Provision this D1 database and replace the placeholder before deploy.
 OWNER_EMAIL = ""
 
 [[d1_databases]]
@@ -42,22 +41,13 @@ max_batch_timeout = 5
 max_retries = 3
 max_concurrency = 2
 
-# B2_ACCESS_KEY_ID and B2_SECRET_ACCESS_KEY must be added with:
-# wrangler secret put B2_ACCESS_KEY_ID
-# wrangler secret put B2_SECRET_ACCESS_KEY
-# Never place B2 credentials in this file or commit them.
-# Create the queue before deploy:
-# wrangler queues create bilt-task-dispatch
-# Create D1/KV and replace IDs above before deploy.
+# Required Worker secrets (set in Cloudflare, never in this file):
+# B2_ACCESS_KEY_ID, B2_SECRET_ACCESS_KEY, GH_PAT, BILT_CALLBACK_SECRET.
+# BILT_CALLBACK_SECRET must exactly match the GitHub Actions secret in main-boss.
 
-# Production API hostname: Cloudflare provisions DNS and TLS for this custom domain.
+# One first-level wildcard route serves api.bilt.app and project-id.bilt.app.
+# The deployment workflow creates a proxied wildcard DNS record before deploy.
 [[routes]]
-pattern = "api.bilt.app"
-custom_domain = true
-
-# One Worker serves all project websites from B2 using the project subdomain.
-# The wildcard DNS record *.sites must exist and be proxied in the bilt.app zone.
-[[routes]]
-pattern = "*.sites.bilt.app/*"
+pattern = "*.bilt.app/*"
 zone_name = "bilt.app"
 
