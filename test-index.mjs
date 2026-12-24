@@ -63,6 +63,17 @@ async function run() {
   assert.equal(cors.headers.get("access-control-allow-origin"), "*");
   console.log("PASS: native/web client CORS header");
 
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response("existing origin response", { status: 200 });
+  try {
+    const passthrough = await worker.fetch(new Request("https://www.bilt.app/"), env);
+    assert.equal(passthrough.status, 200);
+    assert.equal(await passthrough.text(), "existing origin response");
+    console.log("PASS: reserved www hostname is forwarded to its existing origin");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+
   console.log("ALL INDEX ROUTER TESTS PASSED");
 }
 
