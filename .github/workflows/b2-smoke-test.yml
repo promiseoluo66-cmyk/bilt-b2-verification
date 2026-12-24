@@ -8,6 +8,12 @@ on:
       - "src/s3.js"
       - "test-s3.mjs"
       - "src/publish.js"
+      - "src/index.js"
+      - "src/auth.js"
+      - "src/github.js"
+      - "src/limits.js"
+      - "src/plans.js"
+      - "test-index.mjs"
       - "test-publish.mjs"
       - "test-publish-b2.mjs"
       - ".github/workflows/b2-smoke-test.yml"
@@ -44,3 +50,5 @@ jobs:
         run: node --experimental-default-type=module test-publish-b2.mjs
       - name: Verify mocked publisher edge cases
         run: node --experimental-default-type=module test-publish.mjs
+      - name: Verify API router authentication and callback guards
+        run: node --experimental-default-type=module test-index.mjs
