@@ -388,7 +388,10 @@ async function route(request, env) {
     const suffix = "." + String(env.SITES_DOMAIN).toLowerCase();
     if (hostname.endsWith(suffix)) {
       const label = hostname.slice(0, -suffix.length);
-      if (PASSTHROUGH_SUBDOMAINS.has(label)) return fetch(request);
+      const projectSlug = /^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$|^[a-z0-9]$/;
+      if (label.includes(".") || PASSTHROUGH_SUBDOMAINS.has(label) || !projectSlug.test(label)) {
+        return fetch(request);
+      }
     }
   }
   return error("not_found", "Endpoint not found.", 404);
