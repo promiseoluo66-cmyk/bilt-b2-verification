@@ -16,7 +16,7 @@ const env = {
   B2_BUCKET: "mainboss-workspaces",
   B2_REGION: "us-east-005",
   B2_PREFIX: "projects",
-  SITES_DOMAIN: "sites.bilt.app",
+  SITES_DOMAIN: "bilt.app",
 };
 
 const projectId = "smoke-" + randomUUID();
@@ -61,6 +61,7 @@ async function main() {
     );
 
     const published = await publishProject(env, { projectId });
+    releaseManifestKey = "sites/" + projectId + "/releases/" + published.releaseId + "/manifest.json";
     assert.equal(published.ok, true);
     console.log("Published temporary test site:", published.url);
 
