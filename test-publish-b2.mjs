@@ -24,7 +24,7 @@ async function main() {
     B2_BUCKET: process.env.B2_BUCKET,
     B2_REGION: process.env.B2_REGION,
     B2_PREFIX: "projects",
-    SITES_DOMAIN: "sites.bilt.app",
+    SITES_DOMAIN: "bilt.app",
   };
 
   const projectId = "smoke-" + randomUUID();
@@ -57,7 +57,7 @@ async function main() {
     const published = await publishProject(env, { projectId });
     assert.equal(published.ok, true);
     assert.equal(published.files, 1);
-    assert.equal(published.url, "https://" + projectId + ".sites.bilt.app/");
+    assert.equal(published.url, "https://" + projectId + ".bilt.app/");
     console.log("PASS: publishProject read the workspace manifest and wrote a release to real B2");
 
     const pointerResponse = await getObject(env, pointerKey);
