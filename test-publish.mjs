@@ -48,7 +48,7 @@ const env = {
   B2_BUCKET: bucket,
   B2_REGION: "us-east-005",
   B2_PREFIX: "projects",
-  SITES_DOMAIN: "sites.bilt.app",
+  SITES_DOMAIN: "bilt.app",
 };
 
 async function main() {
@@ -74,7 +74,7 @@ async function main() {
     assert.equal(published.ok, true);
     assert.equal(published.projectId, projectId);
     assert.equal(published.files, 1);
-    assert.equal(published.url, "https://demo-123.sites.bilt.app/");
+    assert.equal(published.url, "https://demo-123.bilt.app/");
     assert.ok(objects.has("sites/" + projectId + "/current.json"));
     console.log("PASS: publishProject writes an immutable release and switches the current pointer");
 
@@ -104,7 +104,7 @@ async function main() {
     console.log("PASS: HEAD returns headers without a response body");
 
     const traversal = await servePublishedRequest(
-      new Request("https://demo-123.sites.bilt.app/%2e%2e%2fprivate"),
+      new Request("https://demo-123.bilt.app/%2e%2e%2fprivate"),
       env,
     );
     assert.equal(traversal.status, 404);
