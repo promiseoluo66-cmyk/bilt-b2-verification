@@ -19,10 +19,6 @@ const TASK_ID_PATTERN = /^[A-Za-z0-9-]{8,80}$/;
 const CALLBACK_PATH = "/internal/callback/task";
 const CALLBACK_URL = "https://api.bilt.app/internal/callback/task";
 const TERMINAL_STATUSES = new Set(["completed", "blocked", "failed", "cancelled"]);
-const PASSTHROUGH_SUBDOMAINS = new Set([
-  "www", "app", "admin", "status", "mail", "support", "docs", "assets",
-  "cdn", "blog", "dashboard", "static",
-]);
 
 function json(payload, status = 200, headers = {}) {
   return new Response(JSON.stringify(payload), {
@@ -388,9 +384,11 @@ async function route(request, env) {
     const suffix = "." + String(env.SITES_DOMAIN).toLowerCase();
     if (hostname.endsWith(suffix)) {
       const label = hostname.slice(0, -suffix.length);
-      const projectSlug = /^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$|^[a-z0-9]$/;
-      if (label.includes(".") || PASSTHROUGH_SUBDOMAINS.has(label) || !projectSlug.test(label)) {
-        return fetch(request);
+      if (label === "api") return error("not_found", "Endpoint not found.", 404);
+      try {
+        return await fetch(request);
+      } catch {
+        return error("not_found", "Site not found.", 404);
       }
     }
   }
