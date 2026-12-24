@@ -117,10 +117,10 @@ async function main() {
     assert.equal(unrelated, null);
     console.log("PASS: non-site hostnames are left to the API router");
 
-    const invalidId = await assert.rejects(
+    await assert.rejects(
       () => publishProject(env, { projectId: "../private" }),
+      /projectId must be a lowercase DNS-safe identifier/
     );
-    assert.ok(invalidId);
     console.log("PASS: unsafe project IDs are rejected");
 
     console.log("ALL PUBLISH TESTS PASSED");
