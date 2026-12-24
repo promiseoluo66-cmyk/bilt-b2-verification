@@ -40,15 +40,16 @@ async function main() {
   }
   const zoneId = matches[0].id;
 
-  // Cloudflare Custom Domains cannot be attached over an existing CNAME.
+  // Exact DNS records override wildcard DNS. If api.bilt.app already exists,
+  // it must be proxied so the Worker route can receive its requests.
   const apiRecords = await api(
     "/zones/" + zoneId + "/dns_records?name=" + encodeURIComponent("api.bilt.app"),
   );
-  if (Array.isArray(apiRecords) && apiRecords.some(record => record.type === "CNAME")) {
-    throw new Error("api.bilt.app already has a CNAME. Resolve that DNS conflict before attaching the Worker Custom Domain; no DNS record was changed.");
+  if (Array.isArray(apiRecords) && apiRecords.some(record => record.proxied !== true)) {
+    throw new Error("An existing api.bilt.app DNS record is DNS-only. Enable Cloudflare proxying before deploying the Worker route; no DNS record was changed.");
   }
 
-  const wildcardName = "*.sites.bilt.app";
+  const wildcardName = "*.bilt.app";
   const records = await api(
     "/zones/" + zoneId + "/dns_records?name=" + encodeURIComponent(wildcardName),
   );
@@ -59,7 +60,7 @@ async function main() {
       existing[0].content === "100::" &&
       existing[0].proxied === true;
     if (!exact) {
-      throw new Error("A conflicting DNS record already exists for *.sites.bilt.app. It was not modified.");
+      throw new Error("A conflicting DNS record already exists for *.bilt.app. It was not modified.");
     }
     console.log("PASS: wildcard DNS record already exists and is proxied.");
     return;
@@ -89,7 +90,7 @@ async function main() {
   ) {
     throw new Error("Cloudflare did not return the expected proxied wildcard DNS record after creation.");
   }
-  console.log("PASS: created proxied wildcard DNS record *.sites.bilt.app.");
+  console.log("PASS: created proxied wildcard DNS record *.bilt.app.");
 }
 
 main().catch(error => {
