@@ -9,6 +9,7 @@ on:
       - "test-s3.mjs"
       - "src/publish.js"
       - "test-publish.mjs"
+      - "test-publish-b2.mjs"
       - ".github/workflows/b2-smoke-test.yml"
 
 permissions:
@@ -33,5 +34,13 @@ jobs:
           B2_BUCKET: mainboss-workspaces
           B2_REGION: us-east-005
         run: node --experimental-default-type=module test-s3.mjs
-      - name: Verify B2 publisher and static-site serving
+      - name: Verify real B2 publish and site-serving round trip
+        env:
+          B2_ACCESS_KEY_ID: ${{ secrets.B2_ACCESS_KEY_ID }}
+          B2_SECRET_ACCESS_KEY: ${{ secrets.B2_SECRET_ACCESS_KEY }}
+          B2_ENDPOINT: https://s3.us-east-005.backblazeb2.com
+          B2_BUCKET: mainboss-workspaces
+          B2_REGION: us-east-005
+        run: node --experimental-default-type=module test-publish-b2.mjs
+      - name: Verify mocked publisher edge cases
         run: node --experimental-default-type=module test-publish.mjs
