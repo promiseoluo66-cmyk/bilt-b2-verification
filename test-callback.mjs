@@ -122,7 +122,7 @@ async function main() {
     B2_BUCKET: "mainboss-workspaces",
     B2_REGION: "us-east-005",
     B2_PREFIX: "projects",
-    SITES_DOMAIN: "sites.bilt.app",
+    SITES_DOMAIN: "bilt.app",
   };
   const report = {
     task_id: taskId,
@@ -149,7 +149,7 @@ async function main() {
     const payload = await response.json();
     assert.equal(response.status, 200);
     assert.equal(payload.status, "completed");
-    assert.equal(payload.liveUrl, "https://" + taskId + ".sites.bilt.app/");
+    assert.equal(payload.liveUrl, "https://" + taskId + ".bilt.app/");
     assert.equal(task.status, "completed");
     assert.equal(task.result_url, payload.liveUrl);
     assert.equal(usageEvent.total_tokens, 500);
