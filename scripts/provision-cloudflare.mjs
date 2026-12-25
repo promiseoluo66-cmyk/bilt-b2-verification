@@ -37,9 +37,19 @@ async function ensureResource({ label, listPath, createPath, createBody, matches
   let item = (Array.isArray(list) ? list : []).find(matches);
 
   if (!item) {
-    await cloudflareRequest(createPath, { method: "POST", body: createBody });
-    const refreshed = await cloudflareRequest(listPath);
-    item = (Array.isArray(refreshed) ? refreshed : []).find(matches);
+    // Prefer the create response when it contains the resource. Some Cloudflare
+    // list endpoints can lag briefly behind a successful create operation.
+    const created = await cloudflareRequest(createPath, { method: "POST", body: createBody });
+    if (created && matches(created)) item = created;
+
+    // Fall back to bounded polling before declaring creation unsuccessful.
+    for (let attempt = 0; !item && attempt < 6; attempt++) {
+      const refreshed = await cloudflareRequest(listPath);
+      item = (Array.isArray(refreshed) ? refreshed : []).find(matches);
+      if (!item && attempt < 5) {
+        await new Promise(resolve => setTimeout(resolve, 500 * (2 ** attempt)));
+      }
+    }
   }
 
   const id = item && getId(item);
