@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: bilt-cloudflare-provisioning
+  cancel-in-progress: false
+
 jobs:
   provision:
     runs-on: ubuntu-latest
