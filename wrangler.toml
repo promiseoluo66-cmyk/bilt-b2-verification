@@ -23,7 +23,7 @@ OWNER_EMAIL = ""
 [[d1_databases]]
 binding = "DB"
 database_name = "bilt-db"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "171dfa3c-a0ce-42b1-a5ef-2b56ff3b304d"
 
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
