@@ -2,6 +2,10 @@ name: Provision Bilt Cloudflare Resources
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/provision-cloudflare.yml"
 
 permissions:
   contents: read
