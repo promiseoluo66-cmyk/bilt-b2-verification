@@ -1,0 +1,42 @@
+name: Provision Bilt Cloudflare Resources
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ab9ec0920a10c266d20e279945b709f6
+    steps:
+      - name: Checkout temporary runner
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate credentials without printing them
+        shell: bash
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Create or reuse D1, KV, and Queue
+        run: node scripts/provision-cloudflare.mjs
+      - name: Apply D1 schema
+        run: npx --yes wrangler@4.177.0 d1 execute bilt-db --remote --file=./migrations.sql --config wrangler.toml
+      - name: Verify required D1 tables and spend guards
+        shell: bash
+        run: |
+          npx --yes wrangler@4.177.0 d1 execute bilt-db --remote --command="SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','tasks','usage_events','daily_spend','runtime_settings') ORDER BY name;" --config wrangler.toml
+          npx --yes wrangler@4.177.0 d1 execute bilt-db --remote --command="SELECT name FROM sqlite_master WHERE type='trigger' AND name IN ('tasks_before_insert_spend_guard','tasks_after_insert_reserve_spend','tasks_before_usage_update','daily_spend_before_update_guard') ORDER BY name;" --config wrangler.toml
+      - name: Upload generated resource configuration
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilt-cloudflare-resource-config
+          path: wrangler.toml
+          if-no-files-found: error
