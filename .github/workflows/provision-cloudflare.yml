@@ -33,6 +33,8 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN repository secret"; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+      - name: Validate provisioning script syntax
+        run: node --check scripts/provision-cloudflare.mjs
       - name: Create or reuse D1, KV, and Queue
         run: node scripts/provision-cloudflare.mjs
       - name: Apply D1 schema
